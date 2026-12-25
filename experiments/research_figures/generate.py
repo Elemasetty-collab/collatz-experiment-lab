@@ -4,6 +4,7 @@ import argparse
 import csv
 import math
 from dataclasses import dataclass
+from itertools import groupby
 from pathlib import Path
 
 import numpy as np
@@ -134,7 +135,7 @@ def affine_threshold(output: Path, seed: int, prefix: list[Prefix]) -> Prefix | 
     log_slopes = [row.odd_steps * math.log2(3) - row.even_steps for row in prefix]
     feasible = [row for row in prefix if row.minimum_start is not None]
 
-    fig, (slope_ax, bound_ax) = plt.subplots(2, 1, sharex=True, figsize=(9.2, 6.5), layout="constrained")
+    fig, (slope_ax, bound_ax) = plt.subplots(2, 1, sharex=True, figsize=(9.2, 7.2), layout="constrained")
     fig.suptitle(f"Exact descent test along the orbit from {seed:,}", weight="bold")
     slope_ax.set_title("One affine map for each observed parity prefix", fontsize=10)
     slope_ax.axhline(0, color="#687489", linestyle="--", linewidth=1, label="Slope = 1")
@@ -144,6 +145,12 @@ def affine_threshold(output: Path, seed: int, prefix: list[Prefix]) -> Prefix | 
 
     seed_level = math.log10(seed)
     bound_ax.axhline(seed_level, color=COLOR, linestyle="--", linewidth=1.2, label=f"Starting value {seed:,}")
+    shaded_label = "No finite threshold (d ≤ a)"
+    for missing, rows in groupby(prefix, key=lambda row: row.minimum_start is None):
+        if missing:
+            span = [row.step for row in rows]
+            bound_ax.axvspan(span[0] - 0.5, span[-1] + 0.5, color="#e9eff7", zorder=0, label=shaded_label)
+            shaded_label = "_nolegend_"
     if feasible:
         bound_ax.scatter(
             [row.step for row in feasible], [math.log10(row.minimum_start) for row in feasible],
@@ -168,15 +175,22 @@ def affine_threshold(output: Path, seed: int, prefix: list[Prefix]) -> Prefix | 
             bbox={"facecolor": "white", "edgecolor": "#dbe9e5", "boxstyle": "round,pad=0.25"},
         )
     bound_ax.set_ylabel("log₁₀ (starting integer)")
-    bound_ax.set_xlabel("Iteration k")
     bound_ax.legend(loc="upper left")
-    if len(steps) == 1:
-        bound_ax.set_xlim(-0.5, 0.5)
-        bound_ax.set_xticks([0])
-    else:
-        bound_ax.set_xlim(-0.35, steps[-1] + 0.35)
-        bound_ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+    last_step = steps[-1]
+    anchors = {0, last_step}
+    spacing = max(1, last_step / 20)
+    if first and spacing <= first.step <= last_step - spacing:
+        anchors.add(first.step)
+    regular_ticks = MaxNLocator(nbins=7, integer=True).tick_values(0, last_step)
+    ticks = anchors | {
+        int(tick) for tick in regular_ticks
+        if 0 < tick < last_step and all(abs(tick - anchor) >= spacing for anchor in anchors)
+    }
+    bound_ax.set_xlim(-0.5, last_step + 0.5)
+    bound_ax.set_xticks(sorted(ticks))
     for ax in (slope_ax, bound_ax):
+        ax.set_xlabel("Iteration k (Collatz steps)")
+        ax.tick_params(axis="x", labelbottom=True)
         ax.grid(axis="y", color="#e0e5ef", linewidth=0.8)
         ax.set_axisbelow(True)
         ax.spines["top"].set_visible(False)
@@ -248,7 +262,7 @@ def write_page(
     </article>
     <article class="card text-card research-card" id="affine-threshold">
       <h2>Exact descent threshold</h2>
-      <p>For a fixed parity prefix, the iterate has the form (a n + b) / d. When d &gt; a, strict descent holds for starts with that prefix that satisfy (d − a)n &gt; b. The plot shows the smallest integer allowed by this inequality and compares it with the chosen start. {descent_result}</p>
+      <p>For a fixed parity prefix, the iterate has the form (a n + b) / d. When d &gt; a, strict descent holds for starts with that prefix that satisfy (d − a)n &gt; b. The plot shows the smallest integer allowed by this inequality and compares it with the chosen start. The shaded intervals have d ≤ a, so there is no finite descent threshold for those prefixes. {descent_result}</p>
       <figure><img src="affine-descent-threshold.png" alt="Affine slope and exact descent threshold by iteration"></figure>
       <p><a href="affine-descent-threshold.png" download>Download PNG</a> · <a href="affine-descent-threshold.csv" download>Download exact coefficients</a></p>
     </article>
