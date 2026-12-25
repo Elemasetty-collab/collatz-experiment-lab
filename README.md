@@ -2,6 +2,8 @@
 
 Explore an individual Collatz orbit, compare stopping times across a range, and reproduce every reference figure with Python. The interactive lab computes exact trajectories in the browser and exports plots as PNGs and data as CSVs.
 
+[Open the interactive lab](https://elemasetty-collab.github.io/collatz-experiment-lab/) · [Read the technical report](docs/technical-report.md)
+
 ## Stopping times for starts 1–1,000
 
 ![Two-panel scatter plot of time to 1 and first descent for starting integers 1 through 1,000](collatz-lab/reference/stopping-times.png)
