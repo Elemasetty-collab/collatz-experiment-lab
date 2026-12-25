@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="An interactive lab for exact Collatz trajectories and stopping-time experiments.">
+  <title>Collatz Experiment Lab</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#experiments"><span class="brand-icon" aria-hidden="true"></span>Collatz Lab</a>
+      <nav aria-label="Lab sections">
+        <a href="#experiments" aria-current="page">Experiments</a>
+        <a href="#ai-ml">AI/ML ideas</a>
+        <a href="#methods">Methods</a>
+      </nav>
+      <a class="python-results-link" href="./results/">Python results</a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="experiments" aria-labelledby="lab-title">
+      <div class="page-intro">
+        <h1 id="lab-title">Collatz Experiment Lab</h1>
+        <p>Explore trajectories and stopping times with exact integer arithmetic. <a href="./results/research/">Research figures</a></p>
+      </div>
+
+      <aside class="notice">
+        <span class="info-icon" aria-hidden="true">i</span>
+        <p><strong>Scope of evidence.</strong> Each run describes a finite set of starting values. A proof of the conjecture must cover every positive integer.</p>
+        <a href="#methods">Read the methods</a>
+      </aside>
+
+      <div class="workspace">
+        <aside class="controls card" aria-labelledby="setup-heading">
+          <h2 id="setup-heading">Experiment setup</h2>
+          <form id="experiment-form" novalidate>
+            <fieldset class="mode-field">
+              <legend>Input type</legend>
+              <div class="segmented mode-switch">
+                <label><input type="radio" name="mode" value="single" checked><span>Single integer</span></label>
+                <label><input type="radio" name="mode" value="range"><span>Range</span></label>
+              </div>
+            </fieldset>
+            <div class="input-block" id="single-fields">
+              <label for="seed">Starting integer</label>
+              <input id="seed" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="27" aria-describedby="seed-hint">
+              <small id="seed-hint">Positive integer, up to 60 digits.</small>
+            </div>
+            <div class="input-block" id="range-fields" hidden>
+              <div class="range-inputs">
+                <label for="range-start">Start<input id="range-start" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="1" aria-describedby="range-hint"></label>
+                <label for="range-end">End<input id="range-end" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="1000" aria-describedby="range-hint"></label>
+              </div>
+              <small id="range-hint">Inclusive, up to 10,000 starting integers.</small>
+            </div>
+            <div class="input-block">
+              <label for="limit">Maximum steps per integer</label>
+              <input id="limit" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="2000" aria-describedby="limit-hint">
+              <small id="limit-hint">1–5,000 steps. Each run stops at 1 or the limit.</small>
+            </div>
+            <p id="input-error" class="error" role="alert" hidden></p>
+            <button id="run-button" class="button primary" type="submit">Run experiment</button>
+          </form>
+          <div class="examples">
+            <h3>Try an example</h3>
+            <div class="examples-row">
+              <button class="chip" type="button" data-example="6">n = 6</button>
+              <button class="chip" type="button" data-example="27">n = 27</button>
+              <button class="chip" type="button" data-example="range">1–1,000</button>
+            </div>
+          </div>
+          <div class="map-note">
+            <h3>Original Collatz map</h3>
+            <div class="map-row"><span>Even n</span><code>n / 2</code></div>
+            <div class="map-row"><span>Odd n</span><code>3n + 1</code></div>
+          </div>
+        </aside>
+
+        <div class="results" id="results">
+          <div class="results-top">
+            <h2>Experiment results</h2>
+            <p class="run-status" id="run-status" role="status" aria-live="polite">Calculating…</p>
+          </div>
+          <div class="metrics" id="metrics"></div>
+          <article class="card chart-card" id="chart-card">
+            <div class="card-heading">
+              <div>
+                <h3 id="chart-title">Collatz trajectory</h3>
+                <p id="chart-subtitle"></p>
+              </div>
+              <a class="button secondary download" id="plot-export" aria-disabled="true"><span class="download-icon" aria-hidden="true"></span>Download PNG</a>
+            </div>
+            <div class="chart-controls">
+              <fieldset class="chart-options" id="scale-options">
+                <legend>Value scale</legend>
+                <div class="segmented compact">
+                  <label><input type="radio" name="scale" value="linear" checked><span>Linear</span></label>
+                  <label><input type="radio" name="scale" value="log"><span>Log₁₀</span></label>
+                </div>
+              </fieldset>
+              <div class="chart-options" id="metric-options" hidden>
+                <label for="range-metric">Metric</label>
+                <select id="range-metric">
+                  <option value="totalStopping">Time to 1</option>
+                  <option value="firstDescent">First descent</option>
+                </select>
+              </div>
+              <output id="point-readout" aria-live="off"></output>
+            </div>
+            <canvas id="plot" tabindex="0" role="img" aria-describedby="chart-note" aria-label="Collatz trajectory plot"><p>Exact values are available in the data table below.</p></canvas>
+            <p class="chart-note" id="chart-note"></p>
+          </article>
+
+          <article class="card table-card" aria-labelledby="table-title">
+            <div class="card-heading">
+              <div>
+                <h3 id="table-title">Trajectory data</h3>
+                <p id="table-description"></p>
+              </div>
+              <a class="button secondary download" id="csv-export" aria-disabled="true"><span class="download-icon" aria-hidden="true"></span>Download CSV</a>
+            </div>
+            <div class="table-scroll">
+              <table id="data-table" aria-labelledby="table-title">
+                <thead></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="pagination">
+              <span id="page-info" aria-live="polite"></span>
+              <div>
+                <button type="button" class="button secondary" id="page-back" disabled>Previous</button>
+                <button type="button" class="button secondary" id="page-next" disabled>Next</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="ai-ml" class="text-page" aria-labelledby="ai-title" hidden>
+      <div class="page-intro">
+        <h1 id="ai-title">AI/ML experiment ideas</h1>
+        <p>Two proposed experiments for computational and formal-methods research.</p>
+      </div>
+      <aside class="notice">
+        <span class="info-icon" aria-hidden="true">i</span>
+        <p><strong>Proposed studies.</strong> The lab calculates exact numerical baselines. Model training and proof search are future work.</p>
+        <a href="#experiments">Open experiments</a>
+      </aside>
+      <div class="card text-card">
+        <h2>Conventional and AI/ML experiments</h2>
+        <div class="comparison">
+          <table>
+            <thead><tr><th scope="col">Approach</th><th scope="col">Output</th><th scope="col">How to evaluate it</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Exact numerical run</th><td>Observed first descent, time to 1, and peak for each start.</td><td>Record the map, inclusive range, step limit, and unresolved rows.</td></tr>
+              <tr><th scope="row">Stopping-time regression</th><td>Estimated steps to 1 for held-out starting values.</td><td>Compare errors with a training-set median baseline.</td></tr>
+              <tr><th scope="row">Lean 4 proof search</th><td>Candidate tactic sequences for descent lemmas.</td><td>Count Lean-checked proofs under equal search budgets.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="detail-grid">
+        <article class="card text-card">
+          <h2>Predict total stopping time</h2>
+          <p>Use a range CSV and train on resolved rows from one interval. Try a tree regressor using features available at the starting integer, such as bit length and residues modulo powers of 2. Test on a disjoint, preferably larger interval.</p>
+          <p>Report mean absolute error against the median baseline, errors on long trajectories, and the share of capped rows excluded from evaluation. Predictions describe model performance on the test interval.</p>
+        </article>
+        <article class="card text-card">
+          <h2>Prioritize Lean 4 tactics</h2>
+          <p>Compile the existing Lean descent benchmarks first. Compare random, heuristic, and PPO tactic selection on held-out lemma families, with the same allowed actions and tactic-call budget.</p>
+          <p>Record checked proof counts and tactic calls. A successful proof establishes its stated lemma under its declared assumptions. Keep the statement and assumptions with each result.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="methods" class="text-page" aria-labelledby="methods-title" hidden>
+      <div class="page-intro">
+        <h1 id="methods-title">Methods and definitions</h1>
+        <p>Use these definitions and run settings when reporting results in your manuscript.</p>
+      </div>
+      <div class="card text-card">
+        <h2>Measured quantities</h2>
+        <dl class="definitions">
+          <div><dt>Original map</dt><dd>Starting at n₀, take one step for each application of C(n) = n/2 if n is even or C(n) = 3n + 1 if n is odd. The initial value is recorded at step 0. Each run stops at the first visit to 1 or at the chosen step limit.</dd></div>
+          <div><dt>First descent</dt><dd>The least k ≥ 1 with Cᵏ(n₀) &lt; n₀. For n₀ = 1, a strict descent is impossible. A capped run can have an observed first descent even when its time to 1 is unknown.</dd></div>
+          <div><dt>Total stopping time</dt><dd>The least k ≥ 0 with Cᵏ(n₀) = 1. This is zero for n₀ = 1. At the step limit, an unobserved time is left blank in the CSV.</dd></div>
+          <div><dt>Observed peak</dt><dd>The largest value seen from step 0 to the last observed step. Extending a capped run can only keep or increase this value.</dd></div>
+        </dl>
+      </div>
+      <div class="detail-grid">
+        <article class="card text-card">
+          <h2>Mathematical claim</h2>
+          <p>If every n &gt; 1 eventually falls strictly below its starting value, strong induction gives convergence to 1 for every positive integer. The base case is 1. For each n &gt; 1, the smaller positive iterate reaches 1 by the induction hypothesis.</p>
+          <h2>Experimental evidence</h2>
+          <p>A finite range scan records what happened for the chosen starts and step limit. An unresolved row says only that 1 was unobserved within that budget. Checking descent for a finite range leaves the induction premise open for the remaining integers.</p>
+        </article>
+        <article class="card text-card">
+          <h2>Reproduce a run</h2>
+          <p>Report the original map, starting value or inclusive range, per-integer step limit, and count of starts that reached 1. CSV files include those settings and exact decimal integers. When importing very long values into a spreadsheet, set integer columns to text to preserve digits.</p>
+          <p>Plots use approximate screen coordinates. Tables and CSV exports use the exact computed values. The range plot omits unobserved times and retains the starting integer on the horizontal axis.</p>
+        </article>
+      </div>
+    </section>
+
+    <noscript><p class="notice">Enable JavaScript to run experiments and download results.</p></noscript>
+  </main>
+</body>
+</html>

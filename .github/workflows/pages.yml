@@ -1,0 +1,57 @@
+name: Publish Collatz Lab
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install plotting dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Generate baseline results
+        run: python experiments/run_collatz_experiments.py --start 27 --range-start 1 --range-end 1000 --step-limit 2000
+      - name: Generate research figures
+        run: python -m experiments.research_figures.generate
+      - name: Check report entry points
+        run: |
+          test -s collatz-lab/index.html
+          test -s collatz-lab/results/index.html
+          test -s collatz-lab/results/research/index.html
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: collatz-lab
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
