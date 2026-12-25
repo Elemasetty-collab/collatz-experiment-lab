@@ -50,7 +50,7 @@ Open [the local lab](http://localhost:8000/) while the server is running. Use **
 
 ## Publish on GitHub Pages
 
-In the GitHub repository, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. Run **Publish Collatz Lab** from the **Actions** tab after enabling Pages. Subsequent pushes to `main` regenerate the reports and publish the site.
+In the GitHub repository, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. Open the [Publish Collatz Lab workflow](https://github.com/Elemasetty-collab/collatz-experiment-lab/actions/workflows/pages.yml) to run the initial deployment and check its status. Subsequent pushes to `main` regenerate the reports and publish the site.
 
 ## Mathematical scope
 
