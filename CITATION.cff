@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Please cite this software if you use it."
+title: "Collatz Experiment Lab"
+type: software
+authors:
+  - family-names: "Elemasetty"
+    given-names: "Uday Kiran"
+url: "https://github.com/Elemasetty-collab/collatz-experiment-lab"
