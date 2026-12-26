@@ -8,6 +8,8 @@ This lab explores that question through exact integer trajectories, stopping-tim
 
 [**Open the interactive lab**](https://elemasetty-collab.github.io/collatz-experiment-lab/) · [Research figures](https://elemasetty-collab.github.io/collatz-experiment-lab/results/research/) · [Reproduce with Python](#reproduce-with-python)
 
+The interactive links open the published GitHub Pages site. If the site is still deploying, browse the [lab source](collatz-lab/index.html) and [reference figures](collatz-lab/reference/) here. The [publishing workflow](.github/workflows/pages.yml) builds the site from the default branch.
+
 ## The Collatz rule
 
 For a positive integer $n$, divide by two if it is even. If it is odd, multiply by three and add one. Each application counts as one step.
@@ -37,7 +39,7 @@ First descent matters because a proof that every $n>1$ eventually falls below it
 
 ## What the plots show
 
-![Two-panel scatter plot showing time to 1 and first descent for starting integers 1 through 1,000](https://raw.githubusercontent.com/Elemasetty-collab/collatz-experiment-lab/3cb1641ea44d295cead70cade20879218c13d401/collatz-lab/reference/stopping-times.png)
+![Two-panel scatter plot showing time to 1 and first descent for starting integers 1 through 1,000](collatz-lab/reference/stopping-times.png)
 
 Both x-axes show the starting integer. The upper panel shows time to 1 and the lower panel shows first descent. The scan used a **2,000-step limit per start**.
 
@@ -96,7 +98,7 @@ $$
 
 **Exact identity.** The congruence fixes the terminal quotient as odd. The affine recurrence propagates the condition backward to all earlier valuations. Within that residue class, the endpoint descends exactly when $(2^R-3^K)n>B$.
 
-![Phase diagram of uniform descent thresholds by odd-only steps and cumulative valuation](https://elemasetty-collab.github.io/collatz-experiment-lab/results/research/valuation-phase-diagram.png)
+[Valuation phase diagram](https://elemasetty-collab.github.io/collatz-experiment-lab/results/research/valuation-phase-diagram.png) · [Diagram generator](experiments/valuation_certificates.py)
 
 **Computationally verified.** The tests check all 65,535 valuation words with $R\leq16$ against the odd residues modulo $2^{17}$. The plotted threshold uses a sharp upper bound on the additive term for fixed $K$ and $R$. The exact certificate table records the residue, modulus, affine coefficients, and first eligible start for each word.
 
@@ -135,7 +137,7 @@ A time in the stopping-time CSV remains blank when the run ends before the corre
 
 ## Publish on GitHub Pages
 
-In repository settings, go to **Pages → Build and deployment → Source** and select **GitHub Actions**. You can start the deployment manually and see its status from the workflow page. Subsequent pushes to `main` regenerate the reports and publish the site. [Publish Collatz Lab workflow](https://github.com/Elemasetty-collab/collatz-experiment-lab/actions/workflows/pages.yml)
+In repository settings, go to **Pages → Build and deployment → Source** and select **GitHub Actions**. You can start the deployment manually and see its status from the workflow page. Subsequent pushes to the default branch regenerate the reports and publish the site. [Publish Collatz Lab workflow](https://github.com/Elemasetty-collab/collatz-experiment-lab/actions/workflows/pages.yml)
 
 ## Copyright
 
