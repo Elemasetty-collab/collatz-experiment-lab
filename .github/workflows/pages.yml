@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - lean-certificate-verification
   workflow_dispatch:
 
 permissions:
@@ -47,7 +48,7 @@ jobs:
           path: collatz-lab
 
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     needs: build
     runs-on: ubuntu-latest
     permissions:
