@@ -102,9 +102,10 @@ def write_figures(output: Path, example: Trajectory, scan: list[Trajectory], lim
     fig.savefig(output / "trajectory.png")
     plt.close(fig)
 
-    fig, axes = plt.subplots(2, 1, sharex=True, figsize=(8.6, 6.1), layout="constrained")
+    fig, axes = plt.subplots(2, 1, sharex=True, figsize=(8.6, 6.6), layout="constrained")
     first, last = scan[0].start, scan[-1].start
     use_offsets = last > 999_999
+    x_label = f"Starting integer minus {first}" if use_offsets else "Starting integer"
     capped = sum(row.time_to_one is None for row in scan)
     fig.suptitle("Collatz stopping times across starting integers", weight="bold")
     axes[0].set_title(
@@ -120,7 +121,8 @@ def write_figures(output: Path, example: Trajectory, scan: list[Trajectory], lim
             ax.scatter(x, [steps for _, steps in observed], color=COLOR, s=9, alpha=0.75, linewidths=0)
         else:
             ax.text(0.5, 0.5, "No times observed within the limit", transform=ax.transAxes, ha="center")
-        ax.set_ylabel(name)
+        ax.set(xlabel=x_label, ylabel=name)
+        ax.tick_params(axis="x", labelbottom=True, labelsize=11)
         ax.yaxis.set_major_locator(MaxNLocator(integer=True))
         ax.grid(axis="y")
 
@@ -131,7 +133,6 @@ def write_figures(output: Path, example: Trajectory, scan: list[Trajectory], lim
     else:
         axes[-1].xaxis.set_major_locator(MaxNLocator(integer=True))
     axes[-1].xaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
-    axes[-1].set_xlabel(f"Starting integer minus {first}" if use_offsets else "Starting integer")
     fig.savefig(output / "stopping-times.png")
     plt.close(fig)
 
