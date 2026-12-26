@@ -69,6 +69,8 @@ The offset $b_k$ is determined by the order of the steps. The figure follows the
 
 [Affine descent figure](collatz-lab/reference/affine-descent-threshold.png) · [Exact coefficients](collatz-lab/reference/affine-descent-threshold.csv)
 
+**Lean-checked certificate.** Every start $n\equiv27\pmod{2^{59}}$ is below its starting value after 96 ordinary steps. For any nonnegative integer $q$, the proof checks $T^{96}(27+2^{59}q)=23+3^{37}q$. To recheck it with Lean 4, run `lean lean/CollatzDescent27.lean` from the repository root. [Lean proof source](lean/CollatzDescent27.lean)
+
 ## Research results
 
 ### Exact descent under a fixed search budget
