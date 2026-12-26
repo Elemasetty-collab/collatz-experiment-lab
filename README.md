@@ -1,5 +1,7 @@
 # Collatz Experiment Lab
 
+**Researcher and developer · Elemasetty Uday Kiran**
+
 **Start with 27. Its sequence climbs to 9,232 and takes 111 steps to reach 1. Start with 28, and it reaches 1 in just 18 steps.** What makes two neighboring integers behave so differently?
 
 This lab explores that question through exact integer trajectories, stopping-time plots, and reproducible Python experiments. Try a starting number or a range in your browser, then download the plot as a PNG or the data as a CSV.
@@ -67,6 +69,37 @@ The offset $b_k$ is determined by the order of the steps. The figure follows the
 
 [Affine descent figure](collatz-lab/reference/affine-descent-threshold.png) · [Exact coefficients](collatz-lab/reference/affine-descent-threshold.csv)
 
+## Research results
+
+### Exact descent under a fixed search budget
+
+Both strategies evaluate the same affine inequality for each class, with a depth limit of 20 shortened steps. A shortened step is $n/2$ on an even input and $(3n+1)/2$ on an odd input. Halving-first gives the even branches priority within each depth.
+
+| Search order | Coverage after 50,000 checks | Checks to reach final coverage |
+| --- | ---: | ---: |
+| Standard breadth-first | 94.58% | 63,214 |
+| Halving-first breadth-first | 94.79% | 38,407 |
+
+**Computationally verified.** Both orders ultimately cover 496,960 of 524,288 odd residue classes modulo $2^{20}$. Halving-first reaches that coverage with **39.2% fewer prefix checks** in this experiment. The exact inequality certifies all starts greater than 1 in each covered class.
+
+[Live comparison and downloadable certificates](https://elemasetty-collab.github.io/collatz-experiment-lab/results/research/#search-comparison)
+
+### Odd-only valuation certificates
+
+For odd starts, let $U(n)=(3n+1)/2^{v_2(3n+1)}$ and fix a word of $K$ positive valuations with cumulative sum $R$. Write $B$ for the affine additive term of that word. Every start realizing the word lies in the unique class
+
+$$
+3^K n+B\equiv 2^R\pmod{2^{R+1}}.
+$$
+
+**Exact identity.** The congruence fixes the terminal quotient as odd. The affine recurrence propagates the condition backward to all earlier valuations. Within that residue class, the endpoint descends exactly when $(2^R-3^K)n>B$.
+
+![Phase diagram of uniform descent thresholds by odd-only steps and cumulative valuation](https://elemasetty-collab.github.io/collatz-experiment-lab/results/research/valuation-phase-diagram.png)
+
+**Computationally verified.** The tests check all 65,535 valuation words with $R\leq16$ against the odd residues modulo $2^{17}$. The plotted threshold uses a sharp upper bound on the additive term for fixed $K$ and $R$. The exact certificate table records the residue, modulus, affine coefficients, and first eligible start for each word.
+
+[Live valuation results and CSVs](https://elemasetty-collab.github.io/collatz-experiment-lab/results/research/#valuation-certificates)
+
 ## Reproduce with Python
 
 From the repository root, run the following with Python 3.12.
@@ -75,6 +108,7 @@ From the repository root, run the following with Python 3.12.
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+python -m unittest discover -s experiments -v
 python experiments/run_collatz_experiments.py \
   --start 27 --range-start 1 --range-end 1000 --step-limit 2000
 python -m experiments.research_figures.generate \
@@ -88,12 +122,19 @@ python -m http.server 8000 --directory collatz-lab
 | [collatz-lab/reference/](collatz-lab/reference/) | Reference figures and underlying CSVs |
 | [experiments/run_collatz_experiments.py](experiments/run_collatz_experiments.py) | Exact trajectories, stopping times and baseline plots |
 | [experiments/research_figures/generate.py](experiments/research_figures/generate.py) | Residue-class heatmap and affine descent analysis |
+| [experiments/run_descent_search.py](experiments/run_descent_search.py) | Breadth-first search for exact descent certificates |
+| [experiments/compare_descent_search.py](experiments/compare_descent_search.py) | Equal-budget comparison of two search orders |
+| [experiments/valuation_certificates.py](experiments/valuation_certificates.py) | Exact valuation words, additive bounds and phase diagram |
 | [Pages workflow](.github/workflows/pages.yml) | Regenerates the reports and deploys the site |
 
 ## How to interpret the results
 
-A time in the CSV remains blank when the run ends before the corresponding event or the measure is undefined. Each reported count depends on the sampled range and step limit. The residue-class identity and affine inequality are exact under their stated conditions. The AI/ML section presents proposed experiments for future comparison with the exact numerical baseline.
+A time in the stopping-time CSV remains blank when the run ends before the corresponding event or the measure is undefined. **Unresolved.** Universal convergence remains open. The AI/ML section presents proposals for future comparison with the exact numerical baseline.
 
 ## Publish on GitHub Pages
 
 In repository settings, go to **Pages → Build and deployment → Source** and select **GitHub Actions**. You can start the deployment manually and see its status from the workflow page. Subsequent pushes to `main` regenerate the reports and publish the site. [Publish Collatz Lab workflow](https://github.com/Elemasetty-collab/collatz-experiment-lab/actions/workflows/pages.yml)
+
+## Copyright
+
+© 2026 Elemasetty Uday Kiran.

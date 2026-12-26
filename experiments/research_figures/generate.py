@@ -1,4 +1,4 @@
-"""Generate residue-class observations and exact parity-prefix descent figures."""
+"""Generate the Collatz research gallery, plots and exact CSV data."""
 
 import argparse
 import csv
@@ -10,10 +10,16 @@ from pathlib import Path
 import numpy as np
 from matplotlib.ticker import MaxNLocator, NullLocator, PercentFormatter
 
+from experiments.compare_descent_search import run_comparison
 from experiments.run_collatz_experiments import calculate, plt, positive_integer
+from experiments.run_descent_search import search
+from experiments.valuation_certificates import write_certificates, write_phase_diagram
 
 MODULUS = 64
 DISPLAY_STEPS = 160
+SEARCH_DEPTH = 20
+COMPARISON_BUDGET = 50_000
+VALUATION_CAP = 16
 COLOR = "#5543cb"
 DESCENT_COLOR = "#127d6a"
 
@@ -200,11 +206,55 @@ def affine_threshold(output: Path, seed: int, prefix: list[Prefix]) -> Prefix | 
     return first
 
 
+def research_sections(output: Path) -> tuple[str, str]:
+    standard, halving = run_comparison(output, SEARCH_DEPTH)
+    total_classes = 1 << (SEARCH_DEPTH - 1)
+    depth_results = search(SEARCH_DEPTH, output)
+    if standard[-1] != halving[-1] or standard[-1] != depth_results[-1].certified_odd_classes:
+        raise ArithmeticError("complete searches disagree on coverage")
+    covered = standard[-1]
+    standard_checks, halving_checks = standard.index(covered), halving.index(covered)
+    improvement = 1 - halving_checks / standard_checks
+    budget = min(COMPARISON_BUDGET, len(standard) - 1)
+    comparison = f"""
+    <article class="card text-card research-card" id="search-comparison">
+      <h2>Which search order certifies descent sooner?</h2>
+      <p>Both searches use the same exact descent test and a depth limit of {SEARCH_DEPTH} shortened steps. A shortened step sends an even integer to n/2 and an odd integer to (3n + 1)/2. Halving-first examines even branches before odd branches at each depth.</p>
+      <div class="table-scroll">
+        <table aria-label="Exact descent coverage by search order">
+          <thead><tr><th>Search order</th><th>Coverage after {budget:,} checks</th><th>Checks to reach final coverage</th></tr></thead>
+          <tbody>
+            <tr><td>Standard breadth-first</td><td>{standard[budget] / total_classes:.2%}</td><td>{standard_checks:,}</td></tr>
+            <tr><td>Halving-first breadth-first</td><td>{halving[budget] / total_classes:.2%}</td><td>{halving_checks:,}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Both searches ultimately certify descent for {covered:,} of {total_classes:,} odd residue classes modulo 2<sup>{SEARCH_DEPTH}</sup>. Halving-first reached that coverage with {improvement:.1%} fewer checks. Each certificate covers all integers greater than 1 in its class.</p>
+      <figure><img src="descent-search-comparison.png" loading="lazy" alt="Coverage by prefix-check budget and the difference between two search orders"></figure>
+      <p><a href="descent-search-comparison.png" download>Download PNG</a> · <a href="coverage-by-budget.csv" download>Download exact coverage by budget</a> · <a href="descent-certificates.csv" download>Download exact descent certificates</a></p>
+    </article>"""
+
+    statuses = write_certificates(output, VALUATION_CAP)
+    write_phase_diagram(output)
+    valuation = f"""
+    <article class="card text-card research-card" id="valuation-certificates">
+      <h2>Odd-only valuation certificates</h2>
+      <p>Each odd-only step applies 3n + 1 and divides out every factor of 2. A prescribed word of K valuations with sum R determines exactly one class modulo 2<sup>R+1</sup>. Here B is the additive offset in the K-step affine formula.</p>
+      <p class="formula">3<sup>K</sup>n + B ≡ 2<sup>R</sup> (mod 2<sup>R+1</sup>)<br>Endpoint descent holds exactly when (2<sup>R</sup> − 3<sup>K</sup>)n &gt; B.</p>
+      <p>The generated table contains {statuses.total():,} valuation words with R ≤ {VALUATION_CAP:,}. Of those, {statuses['all_realizers_above_one']:,} certify endpoint descent for every start greater than 1 in their class. Classes from words of different lengths can overlap.</p>
+      <p>The orbit from 165 illustrates the additive term. At odd-only step 17, 2<sup>27</sup> &gt; 3<sup>17</sup>, yet the endpoint is 167. This orbit already reached 31 at step one. <a href="https://www.preprints.org/manuscript/202401.0227">Example in the literature</a></p>
+      <figure><img src="valuation-phase-diagram.png" loading="lazy" alt="Phase diagram of sufficient endpoint descent thresholds over odd-only steps and cumulative valuation"></figure>
+      <p><a href="valuation-phase-diagram.png" download>Download PNG</a> · <a href="valuation-certificates.csv" download>Download all certificates</a> · <a href="valuation-examples.csv" download>Download worked examples</a> · <a href="valuation-phase-bounds.csv" download>Download exact phase bounds</a></p>
+    </article>"""
+    return comparison, valuation
+
+
 def write_page(
     output: Path, seed: int, end: int, step_limit: int,
     result: tuple[int, int, int | None], first: Prefix | None,
     prefix: list[Prefix],
 ) -> None:
+    search_comparison, valuation_analysis = research_sections(output)
     total, observed, longest = result
     last = end if end % 2 else end - 1
     range_result = f"First descent was observed for {observed:,} of {total:,} starts within {step_limit:,} steps."
@@ -233,6 +283,8 @@ def write_page(
     figure img {{ display: block; width: 100%; height: auto; }}
     .research-card + .research-card {{ margin-top: 18px; }}
     .figure-links {{ display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; }}
+    .formula {{ padding: 10px 14px; background: #f5f4fb; line-height: 1.7; }}
+    .research-footer {{ margin: 24px 0; }}
   </style>
 </head>
 <body>
@@ -240,11 +292,13 @@ def write_page(
     <p><a href="../../">Interactive lab</a> · <a href="../">Python results</a></p>
     <div class="page-intro">
       <h1>Collatz research figures</h1>
-      <p>Compare stopping times, see how first descent varies by residue class, and examine an exact descent condition.</p>
+      <p>Elemasetty Uday Kiran · Exact arithmetic, descent certificates and reproducible experiments</p>
       <div class="figure-links" aria-label="Figure links">
         <a href="#stopping-times">Stopping times</a>
         <a href="#residue-classes">Residue classes</a>
         <a href="#affine-threshold">Affine threshold</a>
+        <a href="#search-comparison">Search comparison</a>
+        <a href="#valuation-certificates">Valuation certificates</a>
       </div>
     </div>
     <article class="card text-card research-card" id="stopping-times">
@@ -266,7 +320,10 @@ def write_page(
       <figure><img src="affine-descent-threshold.png" alt="Affine slope and exact descent threshold by iteration"></figure>
       <p><a href="affine-descent-threshold.png" download>Download PNG</a> · <a href="affine-descent-threshold.csv" download>Download exact coefficients</a></p>
     </article>
-    <p class="notice">The heatmap summarizes a finite sample. The affine test applies to a fixed parity prefix.</p>
+    {search_comparison}
+    {valuation_analysis}
+    <p class="notice">Finite experiments and depth-limited certification describe the stated domains. Universal convergence remains open.</p>
+    <footer class="research-footer">© 2026 Elemasetty Uday Kiran · <a href="https://github.com/Elemasetty-collab/collatz-experiment-lab">Source and reproduction commands</a></footer>
   </main>
 </body>
 </html>
@@ -291,7 +348,7 @@ def main() -> None:
     prefix = prefixed_trajectory(args.seed, args.step_limit)
     first = affine_threshold(args.output, args.seed, prefix)
     write_page(args.output, args.seed, args.range_end, args.step_limit, result, first, prefix)
-    print(f"Saved two research figures, exact CSV data, and a report in {args.output}")
+    print(f"Saved the research gallery, figures and exact CSV data in {args.output}")
 
 
 if __name__ == "__main__":

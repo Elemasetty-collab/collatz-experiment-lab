@@ -27,6 +27,8 @@ jobs:
           python-version: "3.12"
       - name: Install plotting dependencies
         run: python -m pip install -r requirements.txt
+      - name: Test exact arithmetic and certificates
+        run: python -m unittest discover -s experiments -v
       - name: Generate baseline results
         run: python experiments/run_collatz_experiments.py --start 27 --range-start 1 --range-end 1000 --step-limit 2000
       - name: Generate research figures
@@ -36,6 +38,9 @@ jobs:
           test -s collatz-lab/index.html
           test -s collatz-lab/results/index.html
           test -s collatz-lab/results/research/index.html
+          for artifact in coverage-by-budget.csv descent-certificates.csv descent-search-comparison.png valuation-certificates.csv valuation-examples.csv valuation-phase-bounds.csv valuation-phase-diagram.png; do
+            test -s "collatz-lab/results/research/$artifact"
+          done
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
