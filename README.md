@@ -1,7 +1,5 @@
 # Collatz Experiment Lab
 
-**Researcher and Developer · Elemasetty Uday Kiran**
-
 **Start with 27. Its sequence climbs to 9,232 and takes 111 steps to reach 1. Start with 28, and it reaches 1 in just 18 steps.** What makes two neighboring integers behave so differently?
 
 This lab explores that question through exact integer trajectories, stopping-time plots, and reproducible Python experiments. Try a starting number or a range in your browser, then download the plot as a PNG or the data as a CSV.
@@ -41,28 +39,30 @@ The project includes the following research contributions.
 
 ### Principal Mathematical Reduction
 
-Let T denote the ordinary Collatz transformation.
+Let $T$ denote the ordinary Collatz transformation.
 
 A sufficient condition for the Collatz Conjecture is
 
-\[
-\forall n>1,\quad \exists k\geq1:\ T^k(n)<n.
-\]
+$$
+\forall n>1,\quad \exists k\geq 1:\ T^k(n)<n.
+$$
 
 The project formalizes the reduction of this condition to integers satisfying
 
-\[
-n\equiv3\pmod4.
-\]
+$$
+n\equiv 3\pmod{4}.
+$$
 
 The remaining mathematical objective is to establish
 
-\[
-\forall n\equiv3\pmod4,\quad
-\exists k\geq1:\ T^k(n)<n.
-\]
+$$
+\forall n\equiv 3\pmod{4},\quad
+\exists k\geq 1:\ T^k(n)<n.
+$$
 
 A proof of this universal statement would establish the Collatz Conjecture through the existing strong-induction argument.
+
+The implication has been formalized in Lean 4. The universal hypothesis remains unproved.
 
 The implication has been formalized in Lean 4. The universal hypothesis remains unproved.
 
