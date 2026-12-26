@@ -1,6 +1,6 @@
 # Collatz Experiment Lab
 
-**Researcher and developer · Elemasetty Uday Kiran**
+**Researcher and Developer · Elemasetty Uday Kiran**
 
 **Start with 27. Its sequence climbs to 9,232 and takes 111 steps to reach 1. Start with 28, and it reaches 1 in just 18 steps.** What makes two neighboring integers behave so differently?
 
