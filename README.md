@@ -82,8 +82,6 @@ python -m experiments.research_figures.generate \
 python -m http.server 8000 --directory collatz-lab
 ```
 
-The Python commands write PNGs, CSVs and HTML to `collatz-lab/results/`. With the server running, open the local lab and select **Python results** or **Research figures**. [Open the local lab](http://localhost:8000/)
-
 | Path | Contents |
 | --- | --- |
 | [collatz-lab/](collatz-lab/) | Interactive browser lab |
