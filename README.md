@@ -35,7 +35,7 @@ First descent matters because a proof that every $n>1$ eventually falls below it
 
 ## What the plots show
 
-![Two-panel scatter plot showing time to 1 and first descent for starting integers 1 through 1,000](collatz-lab/reference/stopping-times.png)
+![Two-panel scatter plot showing time to 1 and first descent for starting integers 1 through 1,000](https://raw.githubusercontent.com/Elemasetty-collab/collatz-experiment-lab/3cb1641ea44d295cead70cade20879218c13d401/collatz-lab/reference/stopping-times.png)
 
 Both x-axes show the starting integer. The upper panel shows time to 1 and the lower panel shows first descent. The scan used a **2,000-step limit per start**.
 
