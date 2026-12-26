@@ -1,5 +1,8 @@
 import Lean
 
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+
 namespace CollatzLab
 
 /-- One ordinary Collatz step. -/
