@@ -78,6 +78,29 @@ theorem descent_residue_27 (n : Nat) (h : n % 2^59 = 27) :
   rw [decompose] at descent
   exact descent
 
+/-- Three ordinary steps send 4k+1 to 3k+1. -/
+theorem iterate_three_four_mul_add_one (k : Nat) :
+    iterate 3 (4 * k + 1) = 3 * k + 1 := by
+  have h₁ : step (4 * k + 1) = 12 * k + 4 := by
+    unfold step
+    split <;> omega
+  have h₂ : step (12 * k + 4) = 6 * k + 2 := by
+    unfold step
+    split <;> omega
+  have h₃ : step (6 * k + 2) = 3 * k + 1 := by
+    unfold step
+    split <;> omega
+  change step (step (step (4 * k + 1))) = 3 * k + 1
+  rw [h₁, h₂, h₃]
+
+/-- Every number of the form 4k+1 with k positive descends in three steps. -/
+theorem descent_four_mul_add_one (k : Nat) (hk : 0 < k) :
+    iterate 3 (4 * k + 1) < 4 * k + 1 := by
+  rw [iterate_three_four_mul_add_one]
+  omega
+
+#print axioms CollatzLab.descent_four_mul_add_one
+
 end CollatzLab
 
 #print axioms CollatzLab.descent_residue_27
