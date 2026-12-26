@@ -229,13 +229,19 @@ python -m http.server 8000 --directory collatz-lab
 | [experiments/valuation_certificates.py](experiments/valuation_certificates.py) | Exact valuation words, additive bounds and phase diagram |
 | [Pages workflow](.github/workflows/pages.yml) | Regenerates the reports and deploys the site |
 
-## How to interpret the results
+## How to Interpret the Results
 
-A time in the stopping-time CSV remains blank when the run ends before the corresponding event or the measure is undefined. **Unresolved.** Universal convergence remains open. The AI/ML section presents proposals for future comparison with the exact numerical baseline.
+Computational results apply to the tested starting integers and step limits. Blank CSV entries indicate that the corresponding event was not reached or the measure was undefined.
 
-## Publish on GitHub Pages
+The full Collatz Conjecture remains open.
 
-In repository settings, go to **Pages → Build and deployment → Source** and select **GitHub Actions**. You can start the deployment manually and see its status from the workflow page. Subsequent pushes to the default branch regenerate the reports and publish the site. [Publish Collatz Lab workflow](https://github.com/Elemasetty-collab/collatz-experiment-lab/actions/workflows/pages.yml)
+## Interactive Laboratory
+
+The Collatz Experiment Lab is published through GitHub Pages.
+
+[Open the Interactive Lab](https://elemasetty-collab.github.io/collatz-experiment-lab/)
+
+The site updates automatically through the GitHub Actions publishing workflow.
 
 ## Copyright
 
