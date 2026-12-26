@@ -9,7 +9,105 @@ This lab explores that question through exact integer trajectories, stopping-tim
 [**Open the interactive lab**](https://elemasetty-collab.github.io/collatz-experiment-lab/) · [Research figures](https://elemasetty-collab.github.io/collatz-experiment-lab/results/research/) · [Reproduce with Python](#reproduce-with-python)
 
 The interactive links open the published GitHub Pages site. If the site is still deploying, browse the [lab source](collatz-lab/index.html) and [reference figures](collatz-lab/reference/) here. The [publishing workflow](.github/workflows/pages.yml) builds the site from the default branch.
+## Research Summary
 
+**Researcher and Developer · Elemasetty Uday Kiran**
+
+**Project** — Collatz Experiment Lab  
+**Research Area** — Mathematical Investigation and Formal Verification  
+**Release** — v0.1.0  
+**Date** — December 2026
+
+### Research Objective
+
+This independent research project investigates the Collatz Conjecture using mathematical analysis, computational experiments, and formal verification in Lean 4.
+
+The objective is to understand the conditions under which Collatz trajectories descend below their starting values and to investigate whether these conditions can support a universal mathematical proof.
+
+### Work Completed
+
+The project includes the following research contributions.
+
+- **Mathematical formulation** — Defined the Collatz transformation, iterative trajectories, stopping times, and descent conditions.
+- **Lean 4 formalization** — Developed machine-checked proofs for supporting mathematical results.
+- **Residue-class analysis** — Established descent results for specific families of integers.
+- **Strong induction** — Formalized the implication from universal descent to the full Collatz Conjecture.
+- **Descent certificates** — Developed a framework for verifying specific descent certificates.
+- **Odd-path analysis** — Investigated relationships between odd transitions, powers of two, and descent.
+- **Coefficient analysis** — Studied the relationship between coefficient contraction and actual trajectory descent.
+- **Python experiments** — Implemented reproducible numerical experiments for trajectory and stopping-time analysis.
+- **Interactive laboratory** — Developed a browser-based platform for exploring Collatz trajectories and research figures.
+- **Research archiving** — Published the software release on Zenodo for citation and reproducibility.
+
+### Principal Mathematical Reduction
+
+Let T denote the ordinary Collatz transformation.
+
+A sufficient condition for the Collatz Conjecture is
+
+\[
+\forall n>1,\quad \exists k\geq1:\ T^k(n)<n.
+\]
+
+The project formalizes the reduction of this condition to integers satisfying
+
+\[
+n\equiv3\pmod4.
+\]
+
+The remaining mathematical objective is to establish
+
+\[
+\forall n\equiv3\pmod4,\quad
+\exists k\geq1:\ T^k(n)<n.
+\]
+
+A proof of this universal statement would establish the Collatz Conjecture through the existing strong-induction argument.
+
+The implication has been formalized in Lean 4. The universal hypothesis remains unproved.
+
+### Computational Results
+
+Reported experiments include the following.
+
+| Experiment | Result |
+| --- | --- |
+| Descent certificates up to 1,000 | 250 of 250 tested starts certified in the class 3 mod 4 |
+| Extended analysis up to 100,000 | 25,000 starts tested |
+| Unresolved starts in extended analysis | 0 |
+| Maximum observed shortcut crossing steps | 135 |
+| Lean certificate soundness | Machine-checked supporting theorem |
+
+These findings apply to the tested inputs and experimental limits.
+
+### Current Research Status
+
+The project contains formalized supporting results, conditional mathematical reductions, and reproducible computational experiments.
+
+The full Collatz Conjecture remains unproved. Establishing universal descent is the principal outstanding objective of this investigation.
+
+### Future Research
+
+Further investigation will focus on
+
+- Universal descent conditions.
+- Symbolic parity sequences.
+- General residue-class coverage.
+- Bounds on trajectory growth.
+- Mathematical certificate construction.
+- Formal verification of any proposed universal argument.
+
+### Research Resources
+
+- [GitHub Repository](https://github.com/Elemasetty-collab/collatz-experiment-lab)
+- [Interactive Collatz Laboratory](https://elemasetty-collab.github.io/collatz-experiment-lab/)
+- [Zenodo Research Archive](https://doi.org/10.5281/zenodo.25668557)
+
+### Citation
+
+If you use this software or its research materials, please cite the project using the information provided in CITATION.cff or the Zenodo archive.
+
+**Elemasetty, Uday Kiran. (2026). Collatz Experiment Lab. Version v0.1.0. Zenodo.**
 ## The Collatz rule
 
 For a positive integer $n$, divide by two if it is even. If it is odd, multiply by three and add one. Each application counts as one step.
