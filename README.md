@@ -12,7 +12,7 @@ The interactive links open the published GitHub Pages site. If the site is still
 **Researcher and Developer · Elemasetty Uday Kiran**
 
 **Project** — Collatz Experiment Lab  
-**Research Area** — Mathematical Investigation and Formal Verification  
+**Research Area** — Mathematical Investigation and Lean Verification  
 **Release** — v0.1.0  
 **Date** — December 2026
 
