@@ -9,7 +9,7 @@ This lab explores that question through exact integer trajectories, stopping-tim
 The interactive links open the published GitHub Pages site. If the site is still deploying, browse the [lab source](collatz-lab/index.html) and [reference figures](collatz-lab/reference/) here. The [publishing workflow](.github/workflows/pages.yml) builds the site from the default branch.
 ## Research Summary
 
-**Researcher and Developer · Elemasetty Uday Kiran**
+**Researcher and Developer - Elemasetty Uday Kiran**
 
 **Project** — Collatz Experiment Lab  
 **Research Area** — Mathematical Investigation and Lean Verification  
